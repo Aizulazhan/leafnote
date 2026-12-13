@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+.env*
+.sites-runtime/
+.wrangler/
+*.log
+*.sqlite*
+.DS_Store
