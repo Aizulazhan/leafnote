@@ -26,8 +26,11 @@ export default {
     if (request.body) {
       const raw = await request.text()
       if (raw.length > 262144) return Response.json({ error: 'Request too large.' }, { status: 413 })
-      try { body = JSON.parse(raw) }
-      catch { return Response.json({ error: 'Invalid JSON.' }, { status: 400 }) }
+      // The host can forward a bodyless POST or DELETE as a zero-byte stream.
+      if (raw.length > 0) {
+        try { body = JSON.parse(raw) }
+        catch { return Response.json({ error: 'Invalid JSON.' }, { status: 400 }) }
+      }
     }
     try {
       const { data, status, headers } = await notesApi(d1Adapter(env.DB), {
