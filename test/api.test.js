@@ -7,6 +7,7 @@ import { once } from 'node:events'
 import { createApp } from '../server/app.js'
 import { openDatabase } from '../server/sqlite.js'
 import { notesApi } from '../server/api.js'
+import { examples } from '../server/examples.js'
 import { titleLimit, contentLimit } from '../shared.js'
 
 const sample = { title: 'Field notes', content: "It's raining.\n今日は雨。 🍃", category: 'Travel', pinned: true }
@@ -70,14 +71,41 @@ test('another browser cannot read, replace or remove a note even with its ID', a
   }
 })
 
-test('first visit seeds examples only once, even after deleting every note', async t => {
+test('new notebooks start empty and stay empty after refresh', async t => {
   const http = await start(t)
   const { cookie } = await http('POST', '/api/notebook')
   const { body } = await http('GET', '/api/notes', undefined, cookie)
-  assert.equal(body.length, 9)
-  for (const note of body) await http('DELETE', '/api/notes/' + note.id, undefined, cookie)
+  assert.deepEqual(body, [])
   await http('POST', '/api/notebook', undefined, cookie)
   assert.deepEqual((await http('GET', '/api/notes', undefined, cookie)).body, [])
+})
+
+test('opening an old notebook only removes untouched examples from that browser', async t => {
+  const db = openDatabase(':memory:')
+  t.after(() => db.close())
+  const key = crypto.randomUUID()
+  const other = crypto.randomUUID()
+  const time = Date.now() - 10000
+  const add = (book, [category, title, content, hours], pinned, delta = 0) => {
+    const id = crypto.randomUUID()
+    db.query('INSERT INTO notes (id, notebook, category, title, content, pinned, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [id, book, category, title, content, pinned, time - hours * 3600000, time - hours * 3600000 + delta])
+    return id
+  }
+  examples.forEach((row, i) => add(key, row, Number(i < 2)))
+  const [category, title, content, hours] = examples[0]
+  const keep = [
+    add(other, examples[0], 1),
+    add(other, examples[1], 1),
+    add(key, [category, title, content, 0], 1),
+    add(key, [category, title, 'My own plan', hours], 1),
+    add(key, examples[0], 0),
+    add(key, examples[0], 1, 1)
+  ]
+  for (let i = 0; i < 2; i++) {
+    await notesApi(db, { method: 'POST', path: '/api/notebook', cookie: 'leafnote=' + key })
+    assert.deepEqual(db.query('SELECT id FROM notes ORDER BY rowid', []).map(row => row.id), keep)
+  }
 })
 
 test('a file database can be closed and reopened without losing data', async t => {

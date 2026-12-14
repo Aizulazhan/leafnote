@@ -1,6 +1,6 @@
 # Leafnote
 
-A responsive notebook for plain-text notes, built with Vue 3 and JavaScript. The [hosted app](https://leafnote-desk.lonepeanut33.chatgpt.site) is restricted to its owner. Anyone with the source can run a separate copy locally.
+A responsive notebook for plain-text notes, built with Vue 3 and JavaScript. The [hosted app](https://leafnote-desk.lonepeanut33.chatgpt.site) is public. Anyone with the source can run a separate copy locally.
 
 ## Run locally
 
@@ -27,15 +27,15 @@ With Docker Compose installed, run `docker compose up --build` and open [localho
 - Press `/` to search titles and content. Pinned notes stay first within each sort order. On narrow screens, swipe the filter row to reach every category.
 - Grid and list layouts and light and dark themes are stored as browser preferences.
 
-Each browser profile receives a notebook identified by a random HttpOnly cookie that lasts one year. A first visit creates nine editable examples. Removing them all leaves an empty notebook. **Clearing cookies, using another browser or losing the cookie starts a separate notebook.** The app has no account recovery or cross-device sync. The hosted access restriction is separate from this cookie. Keep the local version on a trusted network.
+Each browser profile starts with an empty notebook identified by a random HttpOnly cookie that lasts one year. **Clearing cookies, using another browser or losing the cookie starts a separate notebook.** The app has no account recovery or cross-device sync. Keep the local version on a trusted network.
 
 ## REST API
 
-Use JSON for writes and keep the cookie from the first response on subsequent requests. The API client can start with an empty notebook by going directly to `GET /api/notes`. The Vue app calls the optional setup endpoint first.
+Use JSON for writes and keep the cookie from the first response on subsequent requests. The Vue app calls the setup endpoint before loading notes.
 
 | Method | Path | Success |
 | --- | --- | --- |
-| POST | `/api/notebook` | 204, initialize examples only for a new visitor |
+| POST | `/api/notebook` | 204, open an empty notebook or remove identifiable groups of untouched legacy examples on return |
 | GET | `/api/notes` | 200, list all notes in this notebook |
 | POST | `/api/notes` | 201, created note and Location header |
 | GET | `/api/notes/:id` | 200, one note |

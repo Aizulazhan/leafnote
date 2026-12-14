@@ -1,5 +1,5 @@
 import { categories, titleLimit, contentLimit } from '../shared.js'
-import { examples } from './examples.js'
+import { removeLegacyExamples } from './examples.js'
 
 const fields = 'id, title, content, category, pinned, createdAt, updatedAt'
 const insert = `INSERT INTO notes (notebook, ${fields}) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${fields}`
@@ -27,12 +27,7 @@ export async function notesApi(db, { method, path, cookie = '', body, secure }) 
   const error = (status, message) => send(status, { error: message })
   const now = Date.now()
   if (path === '/api/notebook' && method === 'POST') {
-    if (!previous) {
-      await db.batch(examples.map(([category, title, content, hours], i) => {
-        const time = now - hours * 3600000
-        return [insert, [key, crypto.randomUUID(), title, content, category, Number(i < 2), time, time]]
-      }))
-    }
+    if (previous) await removeLegacyExamples(db, key)
     return send(204)
   }
 
