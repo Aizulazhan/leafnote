@@ -4,6 +4,7 @@ data/
 .env*
 .sites-runtime/
 .wrangler/
+.vercel/
 *.log
 *.sqlite*
 .DS_Store

@@ -124,13 +124,13 @@ async function change(action, note) {
   formError.value = ''
   try {
     if (action === 'delete') {
-      await request('notes/' + note.id, 'DELETE')
+      await request('notes', 'POST', { id: note.id, action: 'delete' })
       notes.value = notes.value.filter(n => n.id !== note.id)
       notify('Note deleted')
     } else {
       const { title, content, category, pinned } = note
-      const saved = await request(note.id ? 'notes/' + note.id : 'notes', note.id ? 'PUT' : 'POST',
-        { title, content, category, pinned: action === 'pin' ? !pinned : pinned })
+      const saved = await request('notes', 'POST',
+        { id: note.id, title, content, category, pinned: action === 'pin' ? !pinned : pinned })
       notes.value = [saved, ...notes.value.filter(n => n.id !== saved.id)]
       now.value = Date.now()
       if (action !== 'pin') {

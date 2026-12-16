@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node server/index.js --dev",
     "build": "vite build && node scripts/build-worker.js",
+    "build:vercel": "vite build",
     "start": "node server/index.js",
     "test": "node --test",
     "db:generate": "drizzle-kit generate"
@@ -18,7 +19,8 @@
     "vue": "^3.5.17",
     "@fontsource-variable/dm-sans": "^5.2.5",
     "@fontsource-variable/lora": "^5.2.5",
-    "@lucide/vue": "^1.91.0"
+    "@lucide/vue": "^1.91.0",
+    "@neondatabase/serverless": "^1.0.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.0",
