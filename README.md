@@ -1,6 +1,6 @@
 # Leafnote
 
-A responsive notebook for plain-text notes, built with Vue 3 and JavaScript. The [Vercel deployment](https://leafnote-notes.vercel.app) requires a Vercel account that belongs to the project team. Anyone with the source can run a separate copy locally.
+A responsive notebook for plain-text notes, built with Vue 3 and JavaScript. The [Vercel production app](https://leafnote-notes.vercel.app) is open to anyone with the link. Each browser gets a separate notebook. Anyone with the source can run a separate copy locally.
 
 ## Run locally
 
@@ -55,7 +55,7 @@ Example POST or PUT body
 
 Title and content are required and must contain non-whitespace text. The limits are 120 and 20,000 characters respectively. Category defaults to Personal and also accepts Work, Ideas or Travel. Pinned defaults to false. Responses include an ID and creation and update times in Unix milliseconds. Invalid fields return 400, missing notes return 404, and unsupported methods return 405.
 
-For the protected Vercel production domain, the browser sends item updates and deletes through `POST /api/notes` with the note `id` in the JSON body (`action: "delete"` for deletion). The API also supports the conventional item `PUT` and `DELETE` routes listed above.
+For the Vercel deployment, the browser sends item updates and deletes through `POST /api/notes` with the note `id` in the JSON body (`action: "delete"` for deletion). The API also supports the conventional item `PUT` and `DELETE` routes listed above.
 
 ## Architecture and deployment
 
@@ -63,7 +63,7 @@ For the protected Vercel production domain, the browser sends item updates and d
 - Express 5 serves the API and production assets locally and in Docker. The SQLite adapter uses Node's built-in `node:sqlite`. Node 24 may print an experimental API warning.
 - Sites runs a Cloudflare Worker with D1, a hosted SQLite database. The Worker replaces the Express HTTP adapter in this environment. Both entry points call `server/api.js` for validation, parameterized SQL, response statuses and notebook isolation. Local and hosted data are independent.
 - Vercel deployment serves the Vue build as static assets and routes the REST API through a Node.js function. The Vercel API uses Neon Postgres configured by the `DATABASE_URL` environment variable. Its table is created automatically on first request. Local development and Docker continue to use SQLite.
-- The live Vercel project uses Vercel Authentication with All Deployments protection, so only members of the Vercel team can access the production domain. To create a separate deployment, import this project folder or connect its Git repository, add a Neon database from the Vercel Storage marketplace, and set `DATABASE_URL` for Production and Preview. Vercel builds with `npm run build:vercel` and publishes `dist/client`.
+- The live Vercel project uses Standard Protection: the production domain is public, while preview deployments require Vercel team access. To create a separate deployment, import this project folder or connect its Git repository, add a Neon database from the Vercel Storage marketplace, and set `DATABASE_URL` for Production and Preview. Vercel builds with `npm run build:vercel` and publishes `dist/client`.
 - Edit `server/schema.js` and run `npm run db:generate` for schema changes. Check in the resulting SQL and metadata. Local startup applies pending migrations. Sites applies migrations during deployment.
 - `npm run build` generates the Vue client in `dist/client` and the Worker in `dist/server/index.js`. The Sites manifest binds D1 as `DB`. The included project ID belongs to this deployment. Use a new project and database for an independent deployment.
 
